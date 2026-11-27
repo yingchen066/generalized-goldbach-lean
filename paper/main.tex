@@ -39,7 +39,7 @@
 \small \href{mailto:yingchen066@gmail.com}{\texttt{yingchen066@gmail.com}} \quad$\cdot$\quad \text{ORCID:} \href{https://orcid.org/0009-0006-1483-7524}{\texttt{0009-0006-1483-7524}}\\[4pt]
 \footnotesize \textit{2020 Mathematics Subject Classification:} Primary 11N37, 11P32; Secondary 11A25, 11L40, 68V20.\\
 \footnotesize \textit{Keywords:} Liouville function, M\"obius function, Goldbach partitions, character rigidity, singular series, Lean~4.}
-\date{November 26, 2026}
+\date{November 27, 2026}
 
 \begin{document}
 \maketitle
@@ -453,15 +453,15 @@ Thm.~\ref{thm:ternary_mobius} (27-Pattern Ternary $\mu$) & All $27$ asymptotics 
 
 Running \texttt{lake env lean GeneralizedGoldbach/Audit.lean} confirms across all $44$ exported theorems that the dependency graph contains zero \texttt{sorryAx}, zero \texttt{Lean.ofReduceBool}, and only Lean~4's standard foundational axioms \texttt{\{propext, Classical.choice, Quot.sound\}}.
 
-\subsection*{Code Availability and Declarations}
+\section*{Acknowledgements}
 \small
-\textbf{Code Availability.} The complete Lean~4 + Mathlib (\texttt{v4.34.0-rc2}) formalization library \texttt{GeneralizedGoldbach} ($17$ modules, $4{,}679$ lines of code, $44$ audited theorems, together with \texttt{lakefile.toml}, \texttt{lean-toolchain}, and \texttt{AXIOM\_AUDIT.log}) is permanently archived on Zenodo at \href{https://doi.org/10.5281/zenodo.24553226}{\texttt{10.5281/zenodo.24553226}} and provided as the accompanying supplementary archive \path{GeneralizedGoldbach_Lean4_Supplement.zip}.
+\textbf{Use of Generative AI and AI-Assisted Technologies.} During the preparation of this work, the author used \textbf{Antigravity v2.35.2 powered by Gemini~4 Carbon (High)} (Google DeepMind) to assist with literature synthesis, exploratory symbolic and numerical computations, Lean~4 formal proof code generation, and \LaTeX{} manuscript drafting and language editing. The author directed all research objectives, problem formulation, and mathematical methodology, independently reviewed and verified every mathematical proof, calculation, and Lean~4 formalization (all formal proofs being additionally machine-checked by the Lean~4 kernel with zero \texttt{sorry} axioms), and assumes full responsibility for the accuracy, originality, and integrity of the entire manuscript.
+
+\smallskip\noindent
+\textbf{Code Availability.} The complete Lean~4 + Mathlib (\texttt{v4.34.0-rc2}) formalization library \texttt{GeneralizedGoldbach} ($17$ modules, $4{,}679$ lines of code, $44$ audited theorems, together with \texttt{lakefile.toml}, \texttt{lean-toolchain}, and \texttt{AXIOM\_AUDIT.log}) is openly available at \url{https://github.com/yingchen066/generalized-goldbach-lean}, permanently archived on Zenodo at \href{https://doi.org/10.5281/zenodo.24553226}{\texttt{10.5281/zenodo.24553226}}, and provided as the accompanying supplementary archive \path{GeneralizedGoldbach_Lean4_Supplement.zip}.
 
 \smallskip\noindent
 \textbf{Competing Interests.} The author declares no competing financial or non-financial interests.
-
-\smallskip\noindent
-\textbf{Declaration of AI Collaboration.} In accordance with COPE and publisher authorship policies (under which AI systems are not listed as co-authors), the author discloses that Antigravity (Google DeepMind) was used as an AI research collaborator to assist in mathematical exploration, proof structuring, numerical verification, manuscript preparation, and Lean~4 formalization. The author reviewed and verified all mathematical proofs, computations, and formal code, and assumes full scholarly responsibility for the content of this work.
 \normalsize
 
 \begin{thebibliography}{99}
