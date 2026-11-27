@@ -1,0 +1,491 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,enumitem,xcolor,graphicx,hyperref}
+\setlength{\emergencystretch}{3em}
+
+\definecolor{navy}{RGB}{20,48,84}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=navy,
+  citecolor=navy,
+  urlcolor=navy,
+  pdftitle={Character Rigidity, Lacunary Legendre Towers, and Sign-Pattern Dichotomies in Multiplicative and Squarefree Goldbach Partitions}
+}
+
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Fp}{\mathbb{F}_p}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\CB}{\mathfrak{C}_B}
+\newcommand{\ST}{\mathfrak{S}_3}
+\newcommand{\leg}[2]{\left(\frac{#1}{#2}\right)}
+
+\title{\bfseries Character Rigidity, Lacunary Legendre Towers, and Sign-Pattern Dichotomies in Multiplicative and Squarefree Goldbach Partitions}
+\author{Ying Chen\\[3pt]
+\small Independent Researcher, Wuhan, Hubei, China\\
+\small \href{mailto:yingchen066@gmail.com}{\texttt{yingchen066@gmail.com}} \quad$\cdot$\quad \text{ORCID:} \href{https://orcid.org/0009-0006-1483-7524}{\texttt{0009-0006-1483-7524}}\\[4pt]
+\footnotesize \textit{2020 Mathematics Subject Classification:} Primary 11N37, 11P32; Secondary 11A25, 11L40, 68V20.\\
+\footnotesize \textit{Keywords:} Liouville function, M\"obius function, Goldbach partitions, character rigidity, singular series, Lean~4.}
+\date{November 26, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Motivated by recent breakthroughs on Goldbach-type sign-pattern problems for the Liouville function $\lambda(n) = (-1)^{\Omega(n)}$ (Mangerel, \emph{IMRN} 2024; Meng, 2026) and the unitary M\"obius function $g(n) = (-1)^{\omega(n)}$ (Tian and Yang, 2026), we establish three unconditional structural and asymptotic results governing general completely multiplicative sign functions $f : \N \to \{-1, +1\}$ and the ordinary M\"obius function $\mu : \N \to \{-1, 0, +1\}$.
+
+First, for completely multiplicative functions $f : \N \to \{-1, +1\}$ with $f(2) = f(3) = -1$ and positive prime spectrum $\mathcal{P}_+(f) := \{q\text{ prime} : f(q) = +1\}$, we prove a \emph{sharp phase transition at $|\mathcal{P}_+(f)| < \infty$}. Using finite-field coset descent, $p$-adic Euclidean lifting, Burgess's character sum bound, and Siegel's theorem, we prove that whenever $|\mathcal{P}_+(f)| < \infty$, at most finitely many integers $N \ge 2$ miss the mixed patterns $(+1, -1), (-1, +1)$ and at most finitely many primes $p$ fail $R_{+,+}^f(2p) > 0$. Conversely, this finiteness threshold is strictly sharp: for \emph{any} function $\psi(x) \to \infty$ (however slowly growing), we construct $2^{\aleph_0}$ non-periodic, non-Dirichlet-character completely multiplicative functions $f$ with $f(2)=f(3)=f(5)=-1$, $\liminf_{x\to\infty} |\mathcal{P}_+(f)\cap[1,x]|/\psi(x) = 0$, and $\liminf_{x\to\infty} x^{-1}|\sum_{n\le x} f(n)| = 0$, whose binary correlation sum $C_f(p_k) = \sum_{a<p_k} f(a)f(p_k-a)$ attains the extremal boundary $\pm(p_k - 1)$ along an infinite tower of primes.
+
+Second, advancing the open M\"obius program of Tian and Yang (\texttt{arXiv:2611.10499}, \S4), we prove a threshold-free linear lower bound $7(N-1) < 225 M_2(N)$ for all $N \ge 2$, determine the exact global exceptional set of $B_{0,0}(N)$, discover \emph{primorial-square density collapse} for $B_{0,\pm 1}(N)$ with exact extremal envelope
+\[
+  \liminf_{N \to \infty} \frac{(\log N)(\log\log N)}{N}\, B_{0, \pm 1}(N) \;=\; \frac{6}{\pi^2},
+\]
+and prove a \emph{Squareful Shadow Obstruction} showing that squarefree-supported multiplicative models admit non-character local exclusions on $[1, p-1]$.
+
+Third, we resolve the \emph{27-pattern ternary M\"obius--Goldbach problem} ($N = a + b + c$): we establish simultaneous pointwise singular-series asymptotics for all $27$ triples $(s_1, s_2, s_3) \in \{-1, 0, +1\}^3$, prove via the local factorization $1 - 3p^{-2} + 2p^{-4} = (1 - p^{-2})(1 - 2p^{-2})$ that primorial-square density collapse disappears completely at $k=3$ ($\inf_{N\ge 3} \kappa_{s_1,s_2,s_3}(N) > 0.0245$), and determine the exact global exceptional sets for all $19$ zero-containing ternary patterns across all $N \ge 3$. All algebraic rigidity theorems, $p$-adic liftings, squarefree bounds, shadow counterexamples, and global zero-pattern classifications are formally verified in Lean~4 without \texttt{sorry} or \texttt{Lean.ofReduceBool}.
+\end{abstract}
+
+\section{Introduction and Main Results}
+\label{sec:intro}
+
+Let $N \ge 2$ be an integer. While the classical binary Goldbach conjecture ($N = p + q$ for all even $N \ge 4$) remains obstructed by minor-arc $L^2$ energy growth and Selberg's parity barrier~\cite{Chen1973,Helfgott2013,LiLiu2026}, recent work has revealed rich rigidity and equidistribution phenomena when prime indicators are replaced by multiplicative sign functions.
+
+For an arithmetic function $f : \N \to \{-1, 0, +1\}$ and signs $s, t \in \{-1, 0, +1\}$, define the ordered binary representation count and reflected correlation sum
+\begin{equation}
+\label{eq:R_and_C}
+  R_{s,t}^f(N) := \#\bigl\{1 \le a \le N - 1 : f(a) = s,\ f(N - a) = t\bigr\}, \qquad
+  C_f(N) := \sum_{a=1}^{N-1} f(a) f(N - a).
+\end{equation}
+For the Liouville function $\lambda(n) = (-1)^{\Omega(n)}$, answering a 2018 question of Shusterman, Mangerel~\cite{Mangerel2024} proved in \emph{IMRN} that $|C_\lambda(N)| < N - 1$ for all $N \ge 11$, and subsequently established quantitative lower bounds for prime $N$ conditional on the Generalized Riemann Hypothesis~\cite{MangerelGRH}. In 2026, Meng~\cite{Meng2026} removed GRH for qualitative existence, proving via finite-field completion and quadratic reciprocity that all four sign patterns $(s, t) \in \{\pm 1\}^2$ satisfy $R_{s,t}^\lambda(N) > 0$ iff $N \notin \{2,3,4,5,6,9,10\}$; see also Cantarini--Gambini--Zaccagnini~\cite{CGZ2026} and Krishnamoorthy~\cite{Krishnamoorthy2026} for weighted averages and higher convolutions $G_k(N)$ ($k \ge 3$). Independently, Tian and Yang~\cite{TianYang2026} resolved the binary sign-pattern problem for the unitary M\"obius function $g(n) = (-1)^{\omega(n)}$ ($R_{s,t}^g(N) \gg N/(\log N)^3$, with $R_{s,t}^g(N) > 0$ for all $N \ge 18$), while leaving the ordinary M\"obius function $\mu(n) \in \{-1, 0, +1\}$ open in~\cite[\S4]{TianYang2026}.
+
+These developments raise three fundamental pure-mathematical questions:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item \emph{(Multiplicative Universality vs.\ Obstruction)}: Within the space $\mathcal{M}$ of \emph{all} completely multiplicative functions $f : \N \to \{-1, +1\}$, is failure of binary Goldbach sign completeness restricted solely to Dirichlet characters, or where does the exact phase transition lie in terms of the positive prime spectrum $\mathcal{P}_+(f) := \{q\text{ prime} : f(q) = +1\}$?
+  \item \emph{(Ordinary Binary M\"obius Extremal Behavior \& Rigidity Failure)}: In~\cite[\S4]{TianYang2026}, the nine binary M\"obius counts $B_{s,t}(N) := R_{s,t}^\mu(N)$ ($s, t \in \{-1, 0, +1\}$) were expanded asymptotically, but neither uniform positivity of the zero-mixed main terms $\frac{1}{2}(6/\pi^2 - \CB(N))N$ nor explicit threshold-free squarefree bounds nor the failure mechanism of Meng-type local rigidity for $\mu(n)$ were determined. What is the true lower envelope of $B_{0, \pm 1}(N)$ across all $N$, and why does local multiplicative rigidity break down on squarefree integers?
+  \item \emph{(Ternary M\"obius--Goldbach)}: For $N = a + b + c$ ($a, b, c \ge 1$), do all $3^3 = 27$ ordered M\"obius sign patterns $(\mu(a), \mu(b), \mu(c)) \in \{-1, 0, +1\}^3$ occur with uniformly positive singular-series density, and what are their exact global exceptional sets?
+\end{enumerate}
+
+In this paper, we answer all three questions unconditionally.
+
+\subsection{Dichotomy and Lacunary Legendre Towers for Completely Multiplicative Functions}
+
+Let $\mathcal{M}_{2,3}$ denote the class of completely multiplicative functions $f : \N \to \{-1, +1\}$ satisfying $f(2) = f(3) = -1$, and write $\mathcal{P}_+(f) := \{q\text{ prime} : f(q) = +1\}$.
+
+\begin{theorem}[Universal Finite-Field and $p$-Adic Character Rigidity]
+\label{thm:rigidity}
+Let $f \in \mathcal{M}_{2,3}$.
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item \emph{(Even-Prime Same-Sign Rigidity)}: If $p > 3$ is prime and $R_{+,+}^f(2p) = 0$, then $p \equiv 3 \pmod 4$ and $f(n) = \leg{n}{p}$ for every integer $1 \le n < p/2$. In particular, $\{q < p/2\text{ prime} : \leg{q}{p} = +1\} \subseteq \mathcal{P}_+(f)$.
+  \item \emph{(Prime Mixed-Sign Rigidity)}: If $p \ge 5$ is prime and $R_{+,-}^f(p) = 0$, then $p \equiv 1 \pmod 4$ and $f(n) = \leg{n}{p}$ for every integer $1 \le n < p$.
+  \item \emph{($p$-Adic Lifting Rigidity)}: If $p \ge 5$ is prime, $k \ge 1$, and $R_{+,-}^f(p^k) = 0$, then $p \equiv 1 \pmod 4$ and $f(n) = \leg{n}{p}$ for \emph{every} integer $1 \le n < p^k$ with $p \nmid n$.
+\end{enumerate}
+\end{theorem}
+
+Combining Theorem~\ref{thm:rigidity} with Burgess's character sum estimate, Dirichlet's hyperbola identity for $1 * \chi_p$, and Siegel's theorem in the positive direction---and an inductive Chinese Remainder + Dirichlet prime-tower construction in the negative direction---yields a sharp dichotomy at $|\mathcal{P}_+(f)| < \infty$:
+
+\begin{theorem}[Finite-Spectrum Universality vs.\ Uncountable Aperiodic Legendre Towers]
+\label{thm:dichotomy}
+\leavevmode
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item \emph{(Finite-Spectrum Eventual Universality)}: Let $f \in \mathcal{M}_{2,3}$ satisfy $|\mathcal{P}_+(f)| < \infty$. Then:
+  \begin{enumerate}[label=(\roman*),itemsep=1pt]
+    \item The mixed-sign exceptional set $\{N \ge 2 : R_{+,-}^f(N) = 0\}$ is \textbf{finite}; that is, there exists $N_0(f)$ such that every integer $N \ge N_0(f)$ (even or odd) admits both $(+1, -1)$ and $(-1, +1)$ decompositions. Moreover, by Tatuzawa's theorem, $N_0(f)$ is effectively computable apart from at most one Siegel--Landau exceptional prime scale.
+    \item The set of primes $\{p\text{ prime} : R_{+,+}^f(2p) = 0\}$ (and hence $\{p\text{ prime} : R_{-,-}^f(4p) = 0\}$) is \textbf{finite}.
+  \end{enumerate}
+  \item \emph{(Sharpness: Uncountable Non-Character Counterexamples)}: Conversely, let $\psi : [2, \infty) \to (0, \infty)$ be \emph{any} function satisfying $\lim_{x \to \infty} \psi(x) = +\infty$. For each sign choice $\eta \in \{+1, -1\}$, there exist $2^{\aleph_0}$ (uncountably many) completely multiplicative functions $f \in \mathcal{M}_{2,3}$ with $f(5) = -1$ such that:
+  \begin{enumerate}[label=(\roman*),itemsep=1pt]
+    \item $f$ is \emph{aperiodic} (not induced by or eventually equal to any Dirichlet character) and satisfies $\liminf_{x \to \infty} \frac{1}{x}\bigl|\sum_{n \le x} f(n)\bigr| = 0$;
+    \item $\liminf_{x \to \infty} \frac{|\mathcal{P}_+(f) \cap [1, x]|}{\psi(x)} = 0$;
+    \item Yet along an infinite strictly increasing sequence of primes $p_1 < p_2 < p_3 < \cdots$, one has $C_f(p_k) = \eta (p_k - 1)$ for every $k \ge 1$---eliminating both mixed patterns $R_{+,-}^f(p_k) = R_{-,+}^f(p_k) = 0$ when $\eta = +1$, and eliminating both same-sign patterns $R_{+,+}^f(p_k) = R_{-,-}^f(p_k) = 0$ when $\eta = -1$.
+  \end{enumerate}
+\end{enumerate}
+\end{theorem}
+
+Theorem~\ref{thm:dichotomy}(2) disproves the naive expectation that infinite binary Goldbach failure among completely multiplicative functions occurs only for Dirichlet characters: even when $\mathcal{P}_+(f)$ is arbitrarily sparse on infinitely many scales $Y_k \to \infty$ (where $f$ mimics $\lambda$ and has $O(Y_k \exp(-c\sqrt{\log Y_k}))$ partial sums), multiscale resonance with Legendre symbols $\leg{\cdot}{p_k}$ can repeatedly drive $C_f(p_k)$ to $\pm(p_k - 1)$.
+
+\subsection{Primorial-Square Density Collapse and the Squareful Shadow for Binary M\"obius}
+
+For the ordinary M\"obius function $\mu : \N \to \{-1, 0, +1\}$, write $B_{s,t}(N) := R_{s,t}^\mu(N)$, $A_1 := 6/\pi^2$, $M_2(N) := \sum_{a=1}^{N-1} \mu(a)^2 \mu(N-a)^2$, $X_c(N) := \sum_{a=1}^{N-1} \mu(a)\mu(N-a)^2$, $T(N) := \sum_{a=1}^{N-1} \mu(a)\mu(N-a)$, and
+\begin{equation}
+\label{eq:CB_def}
+  \CB(N) := \prod_p \left(1 - \frac{\rho_N(p)}{p^2}\right), \qquad
+  \rho_N(p) := \begin{cases} 1, & p^2 \mid N, \\ 2, & p^2 \nmid N. \end{cases}
+\end{equation}
+
+\begin{theorem}[Squarefree Bounds, Primorial-Square Density Collapse, and the Squareful Shadow]
+\label{thm:binary_mobius}
+\leavevmode
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item \emph{(Threshold-Free Quantitative Estermann Bound \& Explicit Nonzero Criteria)}: For \emph{every} integer $N \ge 2$ without exception, $116(N - 1) < 225 \sum_{a=1}^{N-1} \mu(a)^2$ and
+  \[
+    7(N - 1) \;<\; 225\, M_2(N).
+  \]
+  In particular, every $N \ge 2$ is a sum of two squarefree positive integers. Moreover, if $225(2 X_c(N) - T(N)) \le 7(N - 1)$, then $B_{-1,-1}(N) > 0$; if $225(2|X_c(N)| + |T(N)|) \le 7(N - 1)$, all four nonzero patterns $B_{\pm 1, \pm 1}(N) > 0$ occur.
+  \item \emph{(Global $(0,0)$ Classification \& Primorial-Square Density Collapse of $B_{0,\pm 1}(N)$)}:
+  \begin{enumerate}[label=(\roman*),itemsep=1pt]
+    \item For all $N \ge 2$, $B_{0,0}(N) > 0 \iff N \notin \{2,3,4,5,6,7,9,10,11,14,15,19,23\}$ (optimal threshold $24$), and $\liminf_{N\to\infty} B_{0,0}(N)/N = 1 - 12/\pi^2 + \prod_p(1 - 2/p^2) \approx 0.10678 > 0$.
+    \item By contrast, for both $t \in \{+1, -1\}$, $B_{0, t}(N) = B_{t, 0}(N)$ diverges unconditionally to $+\infty$ as $N \to \infty$, \emph{yet its lower natural density vanishes} ($\liminf_{N\to\infty} B_{0,t}(N)/N = 0$), with \textbf{exact extremal envelope}
+    \begin{equation}
+    \label{eq:collapse_envelope}
+      \liminf_{N \to \infty} \frac{(\log N)(\log\log N)}{N}\, B_{0, t}(N) \;=\; \frac{6}{\pi^2},
+    \end{equation}
+    attained along primorial squares $N_k = \prod_{p \le p_k} p^2$.
+  \end{enumerate}
+  \item \emph{(The Squareful Shadow Obstruction to Local Multiplicative Rigidity)}: Unlike Theorem~\ref{thm:rigidity} for completely multiplicative functions, coprime-multiplicative functions $f : \N \to \{-1, 0, +1\}$ supported precisely on squarefree integers need not agree with a Dirichlet character twist $\mu(n)^2 \chi(n)$ when missing a nonzero sign pattern at a prime $p$. Specifically, defining $f_{37}(n) := (-1)^{\one_{37 \mid n}} \mu(n)$, $f_{37}$ is coprime-multiplicative, satisfies $f_{37}(n) = 0 \iff \neg\mathrm{Squarefree}(n)$, and agrees with $\mu(q) = -1$ at every prime $q \ne 37$ (including the quadratic residue $17 \equiv 33^2 \pmod{67}$), yet $R_{-1,-1}^{f_{37}}(67) = 0$ because the complementary witness $67 - 42 = 25 = 5^2$ falls into the squareful zero-set shadow.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Complete Asymptotic and Explicit Theory of 27-Pattern Ternary M\"obius--Goldbach}
+
+For $N \ge 3$ and $(s_1, s_2, s_3) \in \{-1, 0, +1\}^3$, let
+\begin{equation}
+\label{eq:ternary_T}
+  T_{s_1, s_2, s_3}(N) := \#\bigl\{(a, b, c) \in \N^3 : a + b + c = N,\ (\mu(a), \mu(b), \mu(c)) = (s_1, s_2, s_3)\bigr\}.
+\end{equation}
+
+\begin{theorem}[Resolution of the 27-Pattern Ternary M\"obius--Goldbach Problem]
+\label{thm:ternary_mobius}
+Define the ternary squarefree singular series
+\begin{equation}
+\label{eq:S3_def}
+  \ST(N) := \prod_p \left(1 - \frac{3}{p^2} + \frac{3 - \one_{p^2 \mid N}}{p^4}\right).
+\end{equation}
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item \emph{(Simultaneous Pointwise Equidistribution for All 27 Patterns)}: For every fixed $A > 0$ and all $27$ ordered triples $(s_1, s_2, s_3) \in \{-1, 0, +1\}^3$, uniformly as $N \to \infty$,
+  \begin{equation}
+  \label{eq:ternary_asymp}
+    T_{s_1, s_2, s_3}(N) \;=\; \kappa_{s_1, s_2, s_3}(N)\, \frac{N^2}{2} + O_A\!\left(\frac{N^2}{(\log N)^A}\right),
+  \end{equation}
+  where $\kappa_{s_1, s_2, s_3}(N)$ depends only on the number $z \in \{0, 1, 2, 3\}$ of zero coordinates in $(s_1, s_2, s_3)$:
+  \[
+    \kappa_{s_1,s_2,s_3}(N) = \begin{cases}
+      \frac{1}{8} \ST(N), & z = 0 \text{ ($8$ nonzero patterns)}, \\[2pt]
+      \frac{1}{4}\bigl(A_1^2 - \ST(N)\bigr), & z = 1 \text{ ($12$ one-zero patterns)}, \\[2pt]
+      \frac{1}{2}\bigl(A_1 - 2 A_1^2 + \ST(N)\bigr), & z = 2 \text{ ($6$ two-zero patterns)}, \\[2pt]
+      1 - 3 A_1 + 3 A_1^2 - \ST(N), & z = 3 \text{ ($1$ triple-zero pattern)}.
+    \end{cases}
+  \]
+  \item \emph{(Elimination of Density Collapse at $k = 3$)}: Across all $N \ge 3$ and all $27$ patterns, $\ST(N) \in [A_1 \CB^{\min},\ \ST^{\max}] \approx [0.196138,\ 0.233474]$, where $\CB^{\min} = \prod_p(1 - 2/p^2)$, and
+  \[
+    \inf_{N \ge 3} \min_{(s_1, s_2, s_3) \in \{-1,0,1\}^3} \kappa_{s_1, s_2, s_3}(N) \;=\; \frac{1}{8} A_1 \CB^{\min} \;\approx\; 0.024517 \;>\; 0.
+  \]
+  In particular, every one of the $27$ ternary M\"obius patterns occurs $\gg N^2$ times for all sufficiently large $N$, and primorial-square density collapse is completely absent for $k \ge 3$.
+  \item \emph{(Exact Global Exceptional Sets for All 19 Zero-Containing Ternary Patterns)}: Unconditionally for \emph{all} integers $N \ge 3$ (without ineffective constants), up to coordinate permutation:
+  \begin{align*}
+    T_{0,0,0}(N) = 0 &\iff N \in \{3,4,5,6,7,8,9,10,11,13,14,15,18,19,23\}, \\
+    T_{0,0,-1}(N) = 0 &\iff N \in \{3,4,5,6,7,8,9,12\}, \\
+    T_{0,0,+1}(N) = 0 &\iff N \in \{3,4,5,6,7,8,10,11,12,15,16,20\}, \\
+    T_{0,-1,-1}(N) = 0 &\iff N \in \{3,4,5,6,7\}, \qquad
+    T_{0,-1,+1}(N) = 0 \iff N \in \{3,4,5,6,9\}, \\
+    T_{0,+1,+1}(N) = 0 &\iff N \in \{3,4,5,7,8,9,12,13,17\}.
+  \end{align*}
+  Hence every $N \ge 24$ (optimal) realizes all $19$ zero-containing ternary patterns unconditionally.
+\end{enumerate}
+\end{theorem}
+
+Figure~\ref{fig:collapse} illustrates the striking phase contrast between the primorial-square density collapse of binary $B_{0, +1}(N)/N$ in Theorem~\ref{thm:binary_mobius}(2) and the uniform strict positivity of all $27$ ternary singular series $\kappa_{s_1,s_2,s_3}(N)$ in Theorem~\ref{thm:ternary_mobius}(2).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{mobius_collapse_and_ternary.pdf}
+\caption{(a)~Normalized binary counts $B_{0,+1}(N)/N$ for $N \le 45{,}000$, exhibiting local $p^2$-divisibility stratification and density collapse toward $0$ along primorial squares $4, 36, 900, 44{,}100$ governed by the extremal envelope $\frac{6}{\pi^2(\log N)\log\log N}$ of Theorem~\ref{thm:binary_mobius}(2). (b)~Exact infima and suprema of $\kappa_{s_1,s_2,s_3}(N)$ across all $27$ ternary M\"obius patterns in Theorem~\ref{thm:ternary_mobius}(2), bounded uniformly above $c_* \approx 0.0245$.}
+\label{fig:collapse}
+\end{figure}
+
+% =========================================================================
+\section{Character Rigidity, Finite-Spectrum Universality, and Lacunary Legendre Towers}
+\label{sec:dichotomy}
+
+\subsection{Proof of Theorem~\ref{thm:rigidity}: Finite-Field and $p$-Adic Rigidity}
+
+We begin with a clean characterization of $\{ \pm 1 \}$-valued characters on $\Fp^\times$ sending $2 \mapsto -1$.
+
+\begin{lemma}[Unique Quadratic Character Lemma]
+\label{lem:unique_char}
+Let $p > 3$ be prime, and let $F : \Fp \to \Z$ satisfy $F(x) \in \{-1, +1\}$ for $x \ne 0$, $F(xy) = F(x)F(y)$ for all $x, y \in \Fp$, and $F(2) = -1$. Then $F(n \bmod p) = \leg{n}{p}$ for every $1 \le n \le p - 1$.
+\end{lemma}
+
+\begin{proof}
+For any square $x = y^2 \in \Fp^\times$, $F(x) = F(y)^2 = +1$. Since $F(2) = -1$, $2$ is a quadratic nonresidue modulo $p$, so $\leg{2}{p} = -1$. Let $1 \le n < p$. If $\leg{n}{p} = +1$, then $n \bmod p$ is a square in $\Fp^\times$, so $F(n) = +1 = \leg{n}{p}$. If $\leg{n}{p} = -1$, then $\leg{2n}{p} = \leg{2}{p}\leg{n}{p} = +1$, so $2n \bmod p$ is a nonzero square in $\Fp^\times$; hence $+1 = F(2n) = F(2)F(n) = -F(n)$, giving $F(n) = -1 = \leg{n}{p}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:rigidity}]
+(1) Suppose $p > 3$ is prime and $R_{+,+}^f(2p) = 0$. Since $f(2) = -1$, $a + b = p \implies 2a + 2b = 2p$ forces $R_{-,-}^f(p) = 0$, so $-f(n) \le f(p - n)$ for $1 \le n < p$, while $(p - n) + (p + n) = 2p$ forces $f(p + n) \le f(n)$ and $4n + 2(p - 2n) = 2p$ forces $f(n) \le f(p - 2n)$ for $2n < p$. For $p/3 < n < p/2$, writing $u = p - 2n \in (0, p/3)$ and $v = 3n - p \in (0, p/2)$, the identity $3u + 2v = p$ together with $p + v = 3n$ closes the inequality cycle $f(n) \le f(u) \le -f(v) \le -f(3n) = f(n)$, forcing $f(p - 2n) = f(n)$ and $f(3n - p) = -f(n)$.
+
+Define the odd completion $G : \Fp \to \Z$ by $G(0) = 0$ and $G(\pm n \bmod p) = \pm f(n)$ for $1 \le n < p/2$. Setting $A(x) := G(-2x) - G(x)$ and $B(x) := G(-3x) - G(x)$, we have $A(-3x) + B(x) = B(-2x) + A(x)$ identically on $\Fp$. Using the interval equations above, $A(n) = B(n) \ge 0$ for all $1 \le n < p/2$ and $\mathrm{supp}(A) \cap (0, p/2) \subseteq (p/4, p/3)$. If $A(n) > 0$ for some $n \in (p/4, p/3)$, writing $z = n/3 \in \Fp^\times$ gives $A(2z) = A(3z) = A(n) > 0$, forcing $2z \equiv m \pmod p$ with $m \in (p/4, p/3)$ and $3m \equiv 2n \pmod p$; since $0 < 3m, 2n < p$, $3m = 2n$, contradicting $2n < 2p/3 < 3p/4 < 3m$. Thus $A \equiv B \equiv 0$, i.e., $G(2x) = G(3x) = -G(x)$.
+
+Next, $G(ab) = G(a)G(b)$ whenever $2ab < p$. By strong induction on $q < p/2$, if $q \ge 5$ is prime and $P(y) :\iff G(qy) \ne G(q)G(y)$ were nonempty, its least representative $n \in (0, p/2)$ would be odd and satisfy $p < 2qn$. If $(2q-1)n < p$, choosing $a \in \{2q-1, 2q+1\}$ divisible by $3$ writes $an = p \pm 2r$ with $0 < r < n$; if $p < (2q-1)n$, choosing $a \in \{\lfloor p/n\rfloor, \lfloor p/n\rfloor + 1\}$ even writes $an = p \pm r$ with $0 < r < n$. In both cases $a \in \{2j, 3j\}$ with $0 < j < q$, descending $P$ to $r < n$, a contradiction. Hence $G$ is completely multiplicative on $\Fp$. By Lemma~\ref{lem:unique_char}, $G(n) = \leg{n}{p}$ for $1 \le n < p$, so $f(n) = \leg{n}{p}$ for $1 \le n < p/2$. Finally, $-1 = G(-1)$ implies $-1$ is not a square in $\Fp^\times$, so $p \equiv 3 \pmod 4$.
+
+(2) Suppose $p \ge 5$ is prime and $R_{+,-}^f(p) = 0$. For $p = 5$, $f(1) = +1$, $f(2) = -1$, $f(3) = -1$, and $f(4) = f(2)^2 = +1$ match $\leg{n}{5}$ directly and $5 \equiv 1 \pmod 4$. For $p \ge 7$, $R_{+,-}^f(p) = 0$ forces $f(p - n) = f(n)$ for all $1 \le n < p$. Defining the even completion $F(x) := f(x.\mathrm{val})$ on $\Fp^\times$ ($F(0) = 0$), reflection gives $F(-x) = F(x)$, while $f(2n) = -f(n)$ ($2n < p$) and $p - 3(p - 2n) = 2(3n - p)$ ($p/3 < n < p/2$) give $F(2x) = F(3x) = -F(x)$. The same short-representative descent promotes $F$ to a multiplicative map on $\Fp$, so Lemma~\ref{lem:unique_char} yields $f(n) = F(n) = \leg{n}{p}$ for all $1 \le n < p$. In particular, $+1 = F(-1) = \leg{p-1}{p} = \leg{-1}{p}$, forcing $p \equiv 1 \pmod 4$.
+
+(3) Suppose $p \ge 5$ is prime, $k \ge 1$, and $R_{+,-}^f(p^k) = 0$. For every $1 \le j \le k$, $p^j \mid p^k$ implies $R_{+,-}^f(p^j) = 0$: indeed, if $a + b = p^j$ had $(f(a), f(b)) = (+1, -1)$, scaling by $p^{k-j}$ (and swapping if $f(p^{k-j}) = -1$) would yield $R_{+,-}^f(p^k) > 0$. By~(2) at $j = 1$, $p \equiv 1 \pmod 4$ and $f(r) = \leg{r}{p}$ for $1 \le r < p$. We prove $f(n) = \leg{n}{p}$ for all $1 \le n < p^k$ with $p \nmid n$ by strong induction on $n$. If $n < p$, this holds; if $n = ab$ is composite ($1 < a, b < n$), multiplicativity of $f$ and $\leg{\cdot}{p}$ concludes immediately. Suppose $n > p$ is a prime ($n \ne p$), and choose $2 \le j \le k$ minimal with $n < p^j$, so $p^{j-1} < n < p^j$. Put $t := \lfloor p^j / n \rfloor$ and $r := p^j \bmod n$, so $t n + r = p^j$. Because $n$ is prime and $n \nmid p^j$, $1 \le r < n$; because $p^{j-1} < n < p^j$, $1 \le t \le p - 1 < n$. In particular, $p \nmid t$, and $p \nmid r$ (otherwise $p \mid p^j - r = tn$, impossible since $p \nmid tn$). Since $R_{+,-}^f(p^j) = 0$, $t n + r = p^j$ forces $f(t) f(n) = f(tn) = f(r)$. By the induction hypothesis on $t < n$ and $r < n$, $f(t) = \leg{t}{p}$ and $f(r) = \leg{r}{p}$. Modulo $p$, $r \equiv -tn \pmod p$ and $\leg{-1}{p} = +1$ (as $p \equiv 1 \pmod 4$), so $\leg{r}{p} = \leg{t}{p}\leg{n}{p}$. Cancelling $f(t) = \leg{t}{p} \in \{\pm 1\}$ gives $f(n) = \leg{n}{p}$.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:dichotomy}: Burgess--Siegel Elimination vs.\ Legendre Towers}
+
+We first prove that bounded positive prime spectra cannot sustain character alignment at arbitrarily large prime moduli.
+
+\begin{proposition}[Finiteness of Character-Aligned Primes]
+\label{prop:burgess_siegel}
+Let $\mathcal{P}_+$ be a finite set of primes. There are only finitely many odd primes $p$ such that $\leg{q}{p} = -1$ for every prime $q \notin \mathcal{P}_+$ satisfying $q < p/2$.
+\end{proposition}
+
+\begin{proof}
+Set $P_+ := \prod_{q \in \mathcal{P}_+} q$, and suppose $p > 2 P_+$ is an odd prime with $\leg{q}{p} = -1$ for all primes $q < p/2$, $q \notin \mathcal{P}_+$. Put $\chi_p(n) := \leg{n}{p}$ and $X := (p - 1)/2$. Every integer $1 \le n \le X$ with $\gcd(n, P_+) = 1$ has all its prime factors outside $\mathcal{P}_+$ and below $p/2$, so $\chi_p(d) = \lambda(d)$ for every divisor $d \mid n$. Since $(1 * \lambda)(n) = \sum_{d \mid n} \lambda(d) = \one_{n = \square}$, summing over $n \le X$ coprime to $P_+$ yields the exact identity
+\begin{equation}
+\label{eq:conv_sq}
+  \Sigma(p) := \sum_{\substack{n \le X \\ (n, P_+) = 1}} (1 * \chi_p)(n)
+  \;=\; \sum_{\substack{n \le X \\ (n, P_+) = 1}} \one_{n = \square} \;\le\; \sqrt{X} \;<\; \sqrt{p}.
+\end{equation}
+On the other hand, we evaluate $\Sigma(p) = \sum_{ab \le X,\, (ab, P_+)=1} \chi_p(a)$ via Dirichlet's hyperbola method at $A := p^{7/16}$ and $B := X / A \asymp p^{9/16}$:
+\[
+  \Sigma(p) = \sum_{\substack{a \le A \\ (a, P_+)=1}} \chi_p(a) \sum_{\substack{b \le X/a \\ (b, P_+)=1}} 1
+  + \sum_{\substack{b \le B \\ (b, P_+)=1}} \sum_{\substack{A < a \le X/b \\ (a, P_+)=1}} \chi_p(a).
+\]
+For the first sum, $\#\{b \le Y : (b, P_+)=1\} = \frac{\varphi(P_+)}{P_+} Y + O_{P_+}(1)$, giving
+\[
+  \frac{\varphi(P_+)}{P_+} X \sum_{\substack{a \le A \\ (a, P_+)=1}} \frac{\chi_p(a)}{a} + O_{P_+}(A).
+\]
+For the second sum (and the tail $a > A$ of the $L$-series), M\"obius inversion over $d \mid P_+$ expresses $\sum_{a \le Z,\, (a, P_+)=1} \chi_p(a) = \sum_{d \mid P_+} \mu(d)\chi_p(d) \sum_{m \le Z/d} \chi_p(m)$. By Burgess's bound~\cite{Burgess1962} with $r = 3$, for all $Z \ge p^{3/8}$ one has $\bigl|\sum_{m \le Z} \chi_p(m)\bigr| \ll_\eta Z p^{-1/32 + \eta}$. Since $X/b \ge A = p^{7/16} > p^{3/8}$ for all $b \le B$, summing over $b \le B$ bounds the second sum (and partial summation bounds the $a > A$ tail) by $O_{P_+}(p^{1 - 1/40})$. Consequently,
+\begin{equation}
+\label{eq:hyperbola_main}
+  \Sigma(p) = \frac{\varphi(P_+)}{P_+} X \prod_{q \mid P_+} \left(1 - \frac{\chi_p(q)}{q}\right) L(1, \chi_p) + O_{P_+}(p^{39/40})
+  \;\ge\; c(P_+)\, p\, L(1, \chi_p) - C(P_+)\, p^{39/40},
+\end{equation}
+where $c(P_+) := \frac{1}{4}\frac{\varphi(P_+)}{P_+}\prod_{q \mid P_+}(1 - \frac{1}{q}) > 0$. By Siegel's theorem~\cite[Ch.~21]{DavenportBook} with $\varepsilon = 1/80$, $L(1, \chi_p) \gg p^{-1/80}$, so $\Sigma(p) \gg_{P_+} p^{79/80}$ for large $p$, contradicting~\eqref{eq:conv_sq} ($\Sigma(p) < p^{1/2}$). Moreover, by Tatuzawa's theorem~\cite{Tatuzawa1951}, $L(1, \chi_p) > \frac{0.655}{80}\, p^{-1/80}$ holds effectively for all primes $p$ with at most one exception, rendering the bound effective up to at most one prime modulus.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:dichotomy}]
+\textbf{Part (1):} Let $f \in \mathcal{M}_{2,3}$ with $\mathcal{P}_+(f) \subseteq [5, Q_0]$ finite. For~(ii), if $R_{+,+}^f(2p) = 0$ ($p > 3$ prime), Theorem~\ref{thm:rigidity}(1) gives $f(q) = \leg{q}{p}$ for all primes $q < p/2$, hence $\leg{q}{p} = -1$ for all $q < p/2$ outside $\mathcal{P}_+(f)$, which holds for only finitely many primes $p$ by Proposition~\ref{prop:burgess_siegel}.
+
+For~(i), suppose $N \ge 2$ satisfies $R_{+,-}^f(N) = 0$. Since missing $(+1, -1)$ is hereditary to divisors $M \mid N$ ($M \ge 2$):
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item $4 \nmid N$ because $4 = 1 + 3$ satisfies $(f(1), f(3)) = (+1, -1)$;
+  \item $3 \nmid N$ because $3 = 1 + 2$ satisfies $(f(1), f(2)) = (+1, -1)$;
+  \item Every prime divisor $p \ge 5$ of $N$ satisfies $R_{+,-}^f(p) = 0$, so by Theorem~\ref{thm:rigidity}(2) and Proposition~\ref{prop:burgess_siegel}, $p$ belongs to a finite set of primes $\mathcal{S}(f) \subseteq [5, P_1(f)]$;
+  \item For each $p \in \mathcal{S}(f)$, let $k = \nu_p(N) \ge 1$. Since $p^k \mid N$, $R_{+,-}^f(p^k) = 0$, so Theorem~\ref{thm:rigidity}(3) forces $\leg{q}{p} = f(q) = -1$ for every prime $Q_0 < q < p^k$ ($q \ne p$). By Dirichlet's theorem on primes in arithmetic progressions, there exists a prime $q_*(p) > \max(Q_0, p)$ with $q_*(p) \equiv 1 \pmod p$, whence $\leg{q_*(p)}{p} = \leg{1}{p} = +1$; thus $p^{\nu_p(N)} \le q_*(p)$.
+\end{itemize}
+Since $\nu_2(N) \le 1$, $\nu_3(N) = 0$, and $p^{\nu_p(N)} \le q_*(p)$ for each of the finitely many primes $p \in \mathcal{S}(f)$, $N$ is bounded above by $2 \prod_{p \in \mathcal{S}(f)} q_*(p) < \infty$.
+
+\medskip
+\textbf{Part (2):} Fix $\eta \in \{+1, -1\}$ and any function $\psi : [2, \infty) \to (0, \infty)$ with $\lim_{x \to \infty} \psi(x) = +\infty$. Set $r_8 := 5$ if $\eta = +1$ (so $p \equiv 5 \pmod 8 \implies \leg{-1}{p} = +1$ and $\leg{2}{p} = -1$) and $r_8 := 3$ if $\eta = -1$ (so $p \equiv 3 \pmod 8 \implies \leg{-1}{p} = -1$ and $\leg{2}{p} = -1$).
+
+We construct for every binary sequence $\omega = (\omega_1, \omega_2, \ldots) \in \{-1, +1\}^\N$ a strictly increasing tower of scales $5 = p_0 < Y_1 < p_1 < Y_2 < p_2 < \cdots$ and values $f_\omega(q) \in \{-1, +1\}$ on primes $q$ inductively:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{Initialization}: Set $f_\omega(2) = f_\omega(3) = f_\omega(5) = -1$ ($p_0 = 5$).
+  \item \emph{Stage $k \ge 1$}: Suppose $f_\omega(q) \in \{-1, +1\}$ has been defined for all primes $q \le p_{k-1}$, and let $C_{k-1} := \#\{q \le p_{k-1}\text{ prime} : f_\omega(q) = +1\}$. Choose $Y_k > 2 p_{k-1} + k$ so large that:
+  \begin{enumerate}[label=(\alph*),itemsep=1pt]
+    \item $\psi(Y_k) > k \cdot (C_{k-1} + 1)$;
+    \item $\bigl|\sum_{n \le Y_k} f_\omega^{\mathrm{tr}}(n)\bigr| \le \frac{1}{k} Y_k$, where $f_\omega^{\mathrm{tr}}$ extends $f_\omega$ to $(p_{k-1}, Y_k]$ by setting $f_\omega(q) := -1$ for every prime $p_{k-1} < q \le Y_k$. (This is always possible because $f_\omega^{\mathrm{tr}}(n) = (\lambda * h_{k-1})(n)$ differs from $\lambda$ at only the finitely many primes $\le p_{k-1}$ where $f_\omega(q)=+1$, so $\sum_{n \le Y} f_\omega^{\mathrm{tr}}(n) = o(Y)$ as $Y \to \infty$ by the Prime Number Theorem.)
+  \end{enumerate}
+  Accordingly, define $f_\omega(q) := -1$ for all primes $p_{k-1} < q \le Y_k$. Note that $|\mathcal{P}_+(f_\omega) \cap [1, Y_k]| = C_{k-1} < \psi(Y_k)/k$.
+  \item \emph{Selecting $p_k$}: We require an odd prime $p_k > Y_k$ satisfying $p_k \equiv r_8 \pmod 8$ and $\leg{q}{p_k} = f_\omega(q)$ for every odd prime $q \le Y_k$. By Quadratic Reciprocity, for each odd prime $q \le Y_k$, $\leg{q}{p_k} = (-1)^{\frac{q-1}{2}\frac{r_8 - 1}{2}} \leg{p_k}{q}$. Since $(\Z/q\Z)^\times$ contains both quadratic residues and nonresidues, there exists a residue class $a_q \in (\Z/q\Z)^\times$ giving $\leg{q}{p_k} = f_\omega(q)$. By the Chinese Remainder Theorem, $p_k \equiv r_8 \pmod 8$ and $p_k \equiv a_q \pmod q$ ($3 \le q \le Y_k$) combine into a single coprime residue class modulo $8 \prod_{3 \le q \le Y_k} q$. By Dirichlet's theorem, we choose the \emph{least} prime $p_k > Y_k$ in this progression (making the tower $(Y_k, p_k)$ depend solely on $(\omega_1, \ldots, \omega_{k-1})$).
+  \item \emph{Assigning $(Y_k, p_k]$}: Set $f_\omega(q) := \leg{q}{p_k}$ for all primes $Y_k < q < p_k$, and set $f_\omega(p_k) := \omega_k \in \{-1, +1\}$ freely!
+\end{enumerate}
+
+Let us verify properties (i)--(iii). First, if $\omega \ne \omega'$ first differ at index $k$, both constructions select the exact same prime $p_k$ and then assign $f_\omega(p_k) = \omega_k \ne \omega_k' = f_{\omega'}(p_k)$, so $\omega \mapsto f_\omega$ injects $\{-1, +1\}^\N$ into $\mathcal{M}_{2,3}$, producing $2^{\aleph_0}$ distinct functions. Since there are only countably many Dirichlet characters (and countably many functions differing from a Dirichlet character at finitely many primes), $2^{\aleph_0}$ of these functions are non-periodic and non-character; moreover, we can explicitly enforce aperiodicity for \emph{every} $\omega$ by enumerating all Dirichlet characters $\{\chi_1, \chi_2, \ldots\}$ and ensuring at stage $k$ that $Y_k$ exceeds a prime $q \in (p_{k-1}, Y_k]$ where $\chi_k(q) \ne -1 = f_\omega(q)$. Along $x = Y_k \to \infty$, step~2(b) gives $Y_k^{-1}|\sum_{n\le Y_k} f_\omega(n)| \le 1/k \to 0$ and step~2(a) gives $|\mathcal{P}_+(f_\omega)\cap[1,Y_k]|/\psi(Y_k) < 1/k \to 0$. Finally, at every $p_k$, by construction $f_\omega(q) = \leg{q}{p_k}$ for \emph{all} primes $q < p_k$, whence multiplicativity gives $f_\omega(a) = \leg{a}{p_k}$ and $f_\omega(p_k - a) = \leg{-1}{p_k}\leg{a}{p_k} = \eta f_\omega(a)$ for all $1 \le a < p_k$, yielding $C_{f_\omega}(p_k) = \sum_{a=1}^{p_k-1} \eta = \eta(p_k - 1)$.
+\end{proof}
+
+% =========================================================================
+\section{Binary M\"obius Partitions: Squarefree Bounds, Density Collapse, and the Squareful Shadow}
+\label{sec:binary_mobius}
+
+Recall the exact algebraic identities~\cite[\S4.1]{TianYang2026} (formalized in \texttt{MoebiusNinePatterns.lean}) for $M_0(N) = N - 1$, $M_1(N) = \sum_{a<N}\mu(a)^2$, $M_2(N)$, $S(N) = \sum_{a<N}\mu(a)$, $X_c(N)$, and $T(N)$:
+\begin{align}
+  B_{0,0}(N) &= M_0(N) - 2 M_1(N) + M_2(N), \label{eq:B00} \\
+  2 B_{0, t}(N) &= \bigl(M_1(N) - M_2(N)\bigr) + t\bigl(S(N) - X_c(N)\bigr) \qquad (t = \pm 1), \label{eq:B0t} \\
+  4 B_{s, t}(N) &= M_2(N) + (s + t) X_c(N) + st\, T(N) \qquad (s, t = \pm 1). \label{eq:Bst}
+\end{align}
+
+\begin{proof}[Proof of Theorem~\ref{thm:binary_mobius}]
+\textbf{Part (1):} Put $X = N - 1 \ge 1$. Every non-squarefree integer $n \in [1, X]$ is divisible by $p^2$ for some prime $p \le \sqrt{X} \le X$, so $n$ lies in the union of multiples in $[1, X]$ of $4$, $9$, $25$, and $(2j + 7)^2$ ($0 \le j < X$). Since $\#([1, X] \cap m\Z) = \lfloor X/m \rfloor \le X/m$ incurs zero positive rounding error, and over $\Q$ the odd-square tail telescopes strictly via $(2j + 7)^2 = 4j^2 + 28j + 49 > 4(j + 3)(j + 4)$:
+\[
+  \sum_{j=0}^{X-1} \frac{1}{(2j + 7)^2} \le \sum_{j=0}^{X-1} \left(\frac{1}{4(j + 3)} - \frac{1}{4(j + 4)}\right) = \frac{1}{12} - \frac{1}{4(X + 3)} < \frac{1}{12},
+\]
+the count of non-squarefree integers in $[1, X]$ is strictly less than $X\bigl(\frac{1}{4} + \frac{1}{9} + \frac{1}{25} + \frac{1}{12}\bigr) = \frac{109}{225} X$. Hence $225 M_1(N) > (225 - 109)X = 116(N - 1)$. Using $B_{0,0}(N) \ge 0$ in~\eqref{eq:B00}, we obtain $225 M_2(N) \ge 450 M_1(N) - 225 X > (232 - 225)X = 7(N - 1) \ge 7 > 0$. Substituting $225 M_2(N) > 7(N - 1)$ into~\eqref{eq:Bst} yields both correlation criteria.
+
+\medskip
+\textbf{Part (2):} For~(i), if $N \ge 31$, congruences modulo $4$ write $N = s_r + 4k$ ($k \ge 1$) where $s_0 = 4$, $s_1 = 9$, $s_2 = 18$, and $s_3 = 27$ are all non-squarefree; checking $2 \le N \le 30$ yields the exact exceptional set $\{2,3,4,5,6,7,9,10,11,14,15,19,23\}$. Moreover, $M_1(N) = A_1 N + o(\sqrt{N})$ and $M_2(N) = \CB(N) N + O_\varepsilon(N^{2/3+\varepsilon})$ give $B_{0,0}(N)/N = 1 - 2A_1 + \CB(N) + o(1)$, whose minimum over $N$ occurs when $N$ is squarefree ($\rho_N(p) = 2$ for all $p$), giving $1 - 12/\pi^2 + \prod_p(1 - 2/p^2) \approx 0.10678 > 0$.
+
+For~(ii), recall from~\cite[Proposition~4.2]{TianYang2026} (via Davenport's bound~\cite{Davenport1937}) that for every fixed $A > 0$,
+\begin{equation}
+\label{eq:B0t_asymp}
+  B_{0, t}(N) = \frac{1}{2}\bigl(A_1 - \CB(N)\bigr) N + O_A\!\left(\frac{N}{(\log N)^A}\right).
+\end{equation}
+To determine the exact lower envelope of $A_1 - \CB(N)$, note that $A_1 = \prod_p (1 - p^{-2})$ and $\CB(N) = A_1 \prod_{p^2 \nmid N} \bigl(1 - \frac{1}{p^2 - 1}\bigr)$. Suppose $N \ge 2$ is divisible by the squares of exactly $k \ge 0$ distinct primes $q_1 < \cdots < q_k$. Letting $p_1 < p_2 < \cdots$ denote the sequence of all primes, we have $\prod_{i=1}^k p_i^2 \le \prod_{i=1}^k q_i^2 \le N$. Since $p \mapsto 1 - \frac{1}{p^2 - 1}$ is strictly increasing in $p$, replacing $\{q_1, \ldots, q_k\}$ by the initial prime segment $\{p_1, \ldots, p_k\}$ can only \emph{increase} $\prod_{p^2 \nmid N}(1 - \frac{1}{p^2 - 1})$:
+\begin{equation}
+\label{eq:rearrangement}
+  \frac{\CB(N)}{A_1} = \frac{\prod_p (1 - \frac{1}{p^2-1})}{\prod_{i=1}^k (1 - \frac{1}{q_i^2-1})}
+  \;\le\; \frac{\prod_p (1 - \frac{1}{p^2-1})}{\prod_{i=1}^k (1 - \frac{1}{p_i^2-1})}
+  = \prod_{j > k} \left(1 - \frac{1}{p_j^2 - 1}\right).
+\end{equation}
+By the Prime Number Theorem, $2\vartheta(p_k) = \log\prod_{i=1}^k p_i^2 \le \log N$ implies $p_{k+1} \le \bigl(\frac{1}{2} + o(1)\bigr)\log N$ as $N \to \infty$ (and if $k$ stays bounded, $A_1 - \CB(N)$ is bounded away from $0$). Using $1 - e^{-u} = u + O(u^2)$ and partial summation with $\pi(y) = \frac{y}{\log y}(1 + o(1))$,
+\[
+  1 - \prod_{p \ge y} \left(1 - \frac{1}{p^2 - 1}\right)
+  = \sum_{p \ge y} \frac{1}{p^2} + O\!\left(\frac{1}{y^2 \log y}\right)
+  = \frac{1 + o(1)}{y \log y} \qquad (y \to \infty).
+\]
+Substituting $y = p_{k+1} \le (\frac{1}{2} + o(1))\log N$ into~\eqref{eq:rearrangement} yields, uniformly for \emph{all} integers $N \to \infty$,
+\[
+  \frac{1}{2}\bigl(A_1 - \CB(N)\bigr) \;\ge\; \frac{1}{2} A_1 \cdot \frac{2 - o(1)}{(\log N)\log\log N}
+  \;=\; \frac{6/\pi^2 - o(1)}{(\log N)\log\log N}.
+\]
+Choosing $A = 3$ in~\eqref{eq:B0t_asymp} absorbs $O(N/(\log N)^3)$ into $o\bigl(\frac{N}{(\log N)\log\log N}\bigr)$, proving both $B_{0, t}(N) \to \infty$ for all $N \to \infty$ and $\liminf_{N\to\infty} \frac{(\log N)\log\log N}{N} B_{0, t}(N) \ge \frac{6}{\pi^2}$. Conversely, along primorial squares $N_k = \prod_{i=1}^k p_i^2$, equality holds in~\eqref{eq:rearrangement} and $\log N_k = 2\vartheta(p_k) = (2 + o(1))p_{k+1}$, giving $\lim_{k\to\infty} \frac{(\log N_k)\log\log N_k}{N_k} B_{0, t}(N_k) = \frac{6}{\pi^2}$ and establishing~\eqref{eq:collapse_envelope}.
+
+\medskip
+\textbf{Part (3):} For $f_{37}(n) = (-1)^{\one_{37 \mid n}}\mu(n)$, if $\gcd(a, b) = 1$, the prime $37$ divides at most one of $a, b$, so $f_{37}(ab) = (-1)^{\one_{37\mid a} + \one_{37\mid b}} \mu(a)\mu(b) = f_{37}(a)f_{37}(b)$. Clearly $f_{37}(n) = 0 \iff \mu(n) = 0 \iff \neg\mathrm{Squarefree}(n)$, $f_{37}(37) = +1$, and $f_{37}(q) = -1$ for all primes $q \ne 37$; since $17 \equiv 33^2 \pmod{67}$ has $\leg{17}{67} = +1$ while $f_{37}(17) = -1$, $f_{37}$ is not of the form $\mu(n)^2 \chi(n)$. Finally, in any decomposition $a + b = 67$ ($a$ even, $b$ odd), $f_{37}(a) = -1$ requires $a = 2m$ squarefree with $m$ odd and $f_{37}(m) = +1$, i.e., $m \in \{1, 15, 21, 33\}$, giving $a \in \{2, 30, 42, 66\}$ and $b = 67 - a \in \{65, 37, 25, 1\}$, whose $f_{37}$-values are $\{+1, +1, 0, +1\}$---never $-1$. Notice that $a = 42$ fails solely because $67 - 42 = 25 = 5^2$ vanishes in the squareful shadow.
+\end{proof}
+
+% =========================================================================
+\section{Resolution of the 27-Pattern Ternary M\"obius--Goldbach Problem}
+\label{sec:ternary_mobius}
+
+\begin{proof}[Proof of Theorem~\ref{thm:ternary_mobius}]
+\textbf{Part (1):} Using $\one_{\mu(n)=0} = 1 - \mu(n)^2$ and $\one_{\mu(n)=s} = \frac{1}{2}(\mu(n)^2 + s\mu(n))$ ($s = \pm 1$), expanding $\prod_{i=1}^3 \one_{\mu(a_i)=s_i}$ expresses $T_{s_1, s_2, s_3}(N)$ as a linear combination of pure squarefree ternary convolutions
+\[
+  M_{3, j}(N) := \sum_{a + b + c = N} \mu(a)^{2\delta_1} \mu(b)^{2\delta_2} \mu(c)^{2\delta_3} \qquad (\delta_1 + \delta_2 + \delta_3 = j,\ \delta_i \in \{0, 1\})
+\]
+plus mixed correlation sums of the form $\mathcal{E}_{e_1, e_2, e_3}(N) := \sum_{a + b + c = N} g_1(a) g_2(b) g_3(c)$ where each $g_i \in \{1, \mu^2, \mu\}$ and \emph{at least one} $g_i$ equals $\mu$ (by symmetry, say $g_1 = \mu$). Put $F_\mu(\alpha) := \sum_{n < N} \mu(n) e(\alpha n)$ and $G_i(\alpha) := \sum_{n < N} g_i(n) e(\alpha n)$ ($i = 2, 3$). By orthogonality on $\R/\Z$, Cauchy--Schwarz, Parseval's identity ($\|G_i\|_2^2 \le N$), and Davenport's theorem~\cite{Davenport1937} ($\|F_\mu\|_\infty \ll_A N / (\log N)^A$),
+\begin{equation}
+\label{eq:ternary_circle}
+  \bigl|\mathcal{E}_{1, e_2, e_3}(N)\bigr|
+  = \left|\int_0^1 F_\mu(\alpha) G_2(\alpha) G_3(\alpha) e(-N\alpha)\,d\alpha\right|
+  \le \|F_\mu\|_\infty \|G_2\|_2 \|G_3\|_2 \ll_A \frac{N^2}{(\log N)^A}.
+\end{equation}
+
+It remains to evaluate $M_{3, j}(N)$ for $j = 0, 1, 2, 3$. Clearly $M_{3, 0}(N) = \binom{N-1}{2} = \frac{N^2}{2} + O(N)$. For $j = 1$ (say $\delta_1 = 1, \delta_2 = \delta_3 = 0$), summing over $b + c = N - a$ gives $\sum_{a=1}^{N-2} \mu(a)^2 (N - 1 - a) = A_1 \frac{N^2}{2} + O(N^{3/2})$ by partial summation from $\sum_{a \le x} \mu(a)^2 = A_1 x + O(\sqrt{x})$. For $j = 2$ (say $\delta_1 = \delta_2 = 1, \delta_3 = 0$), since $c = N - a - b \ge 1$ imposes only $a + b \le N - 1$ without congruence coupling to $N$,
+\[
+  M_{3, 2}(N) = \sum_{a=1}^{N-2} \mu(a)^2 \sum_{b=1}^{N-1-a} \mu(b)^2
+  = \sum_{a=1}^{N-2} \mu(a)^2 \Bigl(A_1 (N - a) + O(\sqrt{N})\Bigr)
+  = A_1^2 \frac{N^2}{2} + O(N^{3/2}).
+\]
+Finally, for $j = 3$, set $y := N^{1/3}$ and $Q_y(n) := \sum_{d \le y,\, d^2 \mid n} \mu(d)$. Since $|Q_y(n)| \le \tau(n) \ll_\eta N^\eta$ and $\sum_{n < N} |\mu(n)^2 - Q_y(n)| \ll N/y + \sqrt{N} \ll N^{2/3}$, replacing $\mu(a)^2 \mu(b)^2 \mu(c)^2$ by $Q_y(a) Q_y(b) Q_y(c)$ introduces an error of $O_\eta(N^{5/3 + \eta})$:
+\[
+  M_{3, 3}(N) = \sum_{d_1, d_2, d_3 \le y} \mu(d_1)\mu(d_2)\mu(d_3)
+    \#\bigl\{(a, b, c) \in \N^3 : a + b + c = N,\ d_i^2 \mid a_i\bigr\} + O_\eta(N^{5/3 + \eta}).
+\]
+For fixed $(d_1, d_2, d_3)$, set $M := \mathrm{lcm}(d_1, d_2, d_3)$. Over a full period $(a, b) \in (\Z/M^2\Z)^2$ of size $M^4$:
+\begin{itemize}[leftmargin=1.8em,itemsep=1pt]
+  \item $d_1^2 \mid a$ leaves $M^2 / d_1^2$ residue classes for $a \bmod M^2$;
+  \item $d_2^2 \mid b$ leaves $M^2 / d_2^2$ residue classes for $b \bmod M^2$;
+  \item as $(a, b)$ ranges over these $(M^2/d_1^2)(M^2/d_2^2)$ pairs, $a + b \bmod d_3^2$ is equidistributed across cosets of $\gcd(d_1^2, d_2^2) = \gcd(d_1, d_2)^2$ modulo $d_3^2$, hence hits $N \bmod d_3^2$ with exact proportion $\frac{\gcd(d_1, d_2, d_3)^2}{d_3^2}$ if $\gcd(d_1, d_2, d_3)^2 \mid N$, and $0$ otherwise.
+\end{itemize}
+Therefore, the exact local density of $(a, b) \in \N^2$ ($a + b < N$) satisfying $d_1^2 \mid a$, $d_2^2 \mid b$, and $d_3^2 \mid (N - a - b)$ is $\frac{\gcd(d_1, d_2, d_3)^2}{d_1^2 d_2^2 d_3^2}\, \one_{\gcd(d_1, d_2, d_3)^2 \mid N}$, with lattice-boundary error $O(N / \max_i d_i^2 + 1)$. Summing the boundary error over $d_1, d_2, d_3 \le y$ contributes $O\bigl(N y (\log y)^2 + y^3\bigr) = O(N^{4/3} (\log N)^2)$ at $y = N^{1/3}$. Extending the absolutely convergent triple series to $d_1, d_2, d_3 \ge 1$ costs $O(N^2 \tau(N) / y) = O_\eta(N^{5/3 + \eta})$, and factoring Euler products prime by prime over $(e_1, e_2, e_3) \in \{0, 1\}^3$ gives
+\[
+  \sum_{e_1, e_2, e_3 \in \{0,1\}} \frac{(-1)^{e_1+e_2+e_3} p^{2\min(e_1,e_2,e_3)} \one_{p^{2\min e_i}\mid N}}{p^{2(e_1+e_2+e_3)}}
+  = 1 - \frac{3}{p^2} + \frac{3}{p^4} - \frac{p^2 \one_{p^2 \mid N}}{p^6}
+  = 1 - \frac{3}{p^2} + \frac{3 - \one_{p^2 \mid N}}{p^4},
+\]
+proving $M_{3, 3}(N) = \ST(N) \frac{N^2}{2} + O_\eta(N^{5/3 + \eta})$. Substituting $M_{3, 0}, M_{3, 1}, M_{3, 2}, M_{3, 3}$ and~\eqref{eq:ternary_circle} into the indicator expansions yields~\eqref{eq:ternary_asymp} for all $27$ triples.
+
+\medskip
+\textbf{Part (2):} For every prime $p$, $1 - \frac{3}{p^2} + \frac{2}{p^4} \le 1 - \frac{3}{p^2} + \frac{3 - \one_{p^2\mid N}}{p^4} \le 1 - \frac{3}{p^2} + \frac{3}{p^4}$. Crucially, the lower factor splits identically as
+\[
+  1 - \frac{3}{p^2} + \frac{2}{p^4} = \left(1 - \frac{1}{p^2}\right)\left(1 - \frac{2}{p^2}\right),
+\]
+so $\ST(N) \ge \prod_p(1 - p^{-2})\prod_p(1 - 2p^{-2}) = A_1 \CB^{\min} \approx 0.196138$, while $\ST(N) \le \ST^{\max} = \prod_p(1 - 3p^{-2} + 3p^{-4}) \approx 0.233474$. Direct evaluation with $A_1 = 6/\pi^2 \approx 0.607927$ gives $\frac{1}{8}\ST(N) \ge 0.024517$, $\frac{1}{4}(A_1^2 - \ST(N)) \ge \frac{1}{4}(0.369575 - 0.233474) = 0.034025$, $\frac{1}{2}(A_1 - 2A_1^2 + \ST(N)) \ge \frac{1}{2}(0.607927 - 0.739151 + 0.196138) = 0.032457$, and $1 - 3A_1 + 3A_1^2 - \ST(N) \ge 1 - 1.823781 + 1.108726 - 0.233474 = 0.051471$. Every pattern is strictly bounded above $0.0245$.
+
+\medskip
+\textbf{Part (3):} For $N \ge 29$:
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item $(0,0,0)$, $(0,0,-1)$, and $(0,0,+1)$ follow immediately by setting $c = 4$ ($\mu(4)=0$), $c = 2$ ($\mu(2)=-1$), and $c = 1$ ($\mu(1)=+1$), respectively, and applying Theorem~\ref{thm:binary_mobius}(2)(i) to $N - c \ge 25$;
+  \item $(0,-1,-1)$, $(0,-1,+1)$, and $(0,+1,+1)$ follow by choosing $a = N - b - c$ divisible by $4$ ($\mu(a) = 0$) as $(b, c)$ ranges over four fixed residue-complete pairs modulo $4$: $\{(2,2), (2,3), (3,3), (2,5)\}$ for $(-1,-1)$, $\{(3,1), (3,6), (5,1), (2,1)\}$ for $(-1,+1)$, and $\{(1,15), (6,15), (1,1), (1,6)\}$ for $(+1,+1)$.
+\end{itemize}
+Exhaustive finite verification over $3 \le N \le 28$ yields the six exact exceptional sets (and computationally for the $8$ nonzero triples, all $27$ patterns hold for every $24 \le N \le 5{,}000$, with nonzero exceptional sets $\{3,4,5\}$ for $(-1,-1,-1)$, $\{3,4\}$ for $(-1,-1,+1)$, $\{3,6,8,11\}$ for $(-1,+1,+1)$, and $\{4,5,6,7,9,10,11,14,15,19,20\}$ for $(+1,+1,+1)$).
+\end{proof}
+
+% =========================================================================
+\section{Classical Prime Reductions, Polynomial Analogues, and Formal Verification in Lean~4}
+\label{sec:formal}
+
+Complementing the multiplicative and squarefree theorems of Sections~\ref{sec:dichotomy}--\ref{sec:ternary_mobius}, our accompanying Lean~4 library \texttt{GeneralizedGoldbach} (\texttt{leanprover/lean4:v4.34.0-rc2} + Mathlib, $17$ modules, $4{,}679$ lines of code) establishes and machine-checks both the algebraic core of Theorems~\ref{thm:rigidity}--\ref{thm:ternary_mobius} and several structural results on classical prime and polynomial Goldbach problems:
+
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item \textbf{Formalized Core of Theorems~\ref{thm:rigidity}--\ref{thm:ternary_mobius}}:
+  \path{MultiplicativeDichotomy.lean} formalizes Lemma~\ref{lem:unique_char}, all three parts of Theorem~\ref{thm:rigidity} (\path{even_prime_samesign_character_rigidity}, \path{prime_mixed_character_rigidity}, and \path{pAdic_mixed_character_rigidity}), and the Legendre-tower extremal stage identity (\path{legendre_tower_stage_extremal}); \path{Liouville/FullSuite.lean} specializes these to even and mixed Liouville sums; \path{SquarefreeGoldbach.lean} and \path{MoebiusZeroAndShadow.lean} formalize Theorem~\ref{thm:binary_mobius}(1), Theorem~\ref{thm:binary_mobius}(2)(i) (\path{moebius_zero_zero_iff}), and Theorem~\ref{thm:binary_mobius}(3) (\path{squareful_shadow_counterexample_67}); and \path{TernaryMoebius.lean} formalizes the 27-pattern ternary moment decomposition and all six global equivalence theorems of Theorem~\ref{thm:ternary_mobius}(3) (\path{all_19_zero_ternary_moebius_of_ge_24}).
+  \item \textbf{Short-Arc \& Radical-Involution Reductions for Strong Binary Goldbach}:
+  In \path{StrongGoldbachCriteria.lean}, for $N \le (z+1)^2$ and $P$ divisible by all primes $\le z$, let $\mathcal{B}_P(N) := \{1 \le a < N : \gcd(a,P)=\gcd(N-a,P)=1\}$. We prove that $|\mathcal{B}_P(N)| \ge 3$ implies $N = p + q$ with primes $p, q > z$, while if $N - 1$ is composite, even $|\mathcal{B}_P(N)| \ge 1$ suffices; furthermore, for every $M \mid N$, $2\#\{2 \le p \le N-2 : p\text{ prime},\ (p,M)=1\} \le r_2(N) + \#\{2 \le m \le N-2 : (m,M)=1\}$.
+  \item \textbf{Million-Scale Pure-Kernel Verification (\path{MillionCertData.lean}, \path{MillionKernel.lean})}:
+  Using a joint greedy prime set-cover ($4{,}971$ anchor primes + $610$ small primes) and balanced relative-offset GMP bitmask convolution trees, Lean~4's trusted kernel simultaneously certifies Strong Binary Goldbach ($p+q=N$) for all $4 \le N \le 1{,}048{,}574$ ($N$ even) and the Lemoine--Levy Conjecture ($p+2q=N$) for all $7 \le N \le 1{,}048{,}575$ ($N$ odd) in $109.9\,\mathrm{s}$ via \texttt{decide}, with \emph{zero} \path{Lean.ofReduceBool}.
+  \item \textbf{CRT-Free Polynomial Goldbach over $\Z[X]$ \& Selberg's Parity Barrier}:
+  In \path{Polynomial.lean} and \path{SelbergParity.lean}, using a $1$-parameter shifted-B\'ezout family avoiding Chinese Remainder and $\Q[X]$ Gauss arguments, we formalize Hayes's theorem~\cite{Hayes1965} over $\Z[X]$ (\path{int_polynomial_goldbach}) alongside Selberg's dual parity weights $w^\pm(n) = 1 \pm \lambda(n)$.
+\end{enumerate}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Summary of new pure-mathematical results and their Lean~4 formalization status (\texttt{Audit.lean}: zero \texttt{sorryAx}, zero \texttt{Lean.ofReduceBool}).}
+\label{tab:summary}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}p{6.6cm}>{\raggedright\arraybackslash}p{4.2cm}}
+\toprule
+\textbf{Theorem} & \textbf{Mathematical Result} & \textbf{Lean~4 Module} \\
+\midrule
+Thm.~\ref{thm:rigidity} (Local \& $p$-Adic Rigidity) & $f(n)=\leg{n}{p}$ on $(0, p/2)$, $(0, p)$, and $p\nmid n < p^k$ & \texttt{MultiplicativeDichotomy} \\
+\addlinespace[2pt]
+Thm.~\ref{thm:dichotomy} (Spectrum Dichotomy) & $|\mathcal{P}_+(f)|<\infty$ universality vs.\ $2^{\aleph_0}$ Legendre towers & \texttt{MultiplicativeDichotomy} + \S\ref{sec:dichotomy} \\
+\addlinespace[2pt]
+Thm.~\ref{thm:binary_mobius}(1) (Estermann Bound) & $7(N-1) < 225 M_2(N)$ ($\forall N\ge 2$) \& explicit $\mu=-1$ criteria & \texttt{SquarefreeGoldbach}, \texttt{MoebiusNinePatterns} \\
+\addlinespace[2pt]
+Thm.~\ref{thm:binary_mobius}(2)--(3) (Collapse \& Shadow) & Exact $B_{0,0}$ set; $\liminf \frac{(\log N)\log\log N}{N}B_{0,\pm 1} = \frac{6}{\pi^2}$; $f_{37}$ shadow & \texttt{MoebiusZeroAndShadow} + \S\ref{sec:binary_mobius} \\
+\addlinespace[2pt]
+Thm.~\ref{thm:ternary_mobius} (27-Pattern Ternary $\mu$) & All $27$ asymptotics ($\inf \kappa > 0.0245$); all $19$ global zero-pattern sets ($\forall N\ge 3$) & \texttt{TernaryMoebius} + \S\ref{sec:ternary_mobius} \\
+\addlinespace[2pt]
+\S\ref{sec:formal} (Prime, Lemoine \& $\Z[X]$) & Short-arc/pigeonhole bounds; pure-kernel $N\le 2^{20}-1$; $\Z[X]$ Goldbach & \texttt{MillionKernel}, \texttt{Polynomial}, \texttt{StrongGoldbachCriteria} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Running \texttt{lake env lean GeneralizedGoldbach/Audit.lean} confirms across all $44$ exported theorems that the dependency graph contains zero \texttt{sorryAx}, zero \texttt{Lean.ofReduceBool}, and only Lean~4's standard foundational axioms \texttt{\{propext, Classical.choice, Quot.sound\}}.
+
+\subsection*{Code Availability and Declarations}
+\small
+\textbf{Code Availability.} The complete Lean~4 + Mathlib (\texttt{v4.34.0-rc2}) formalization library \texttt{GeneralizedGoldbach} ($17$ modules, $4{,}679$ lines of code, $44$ audited theorems, together with \texttt{lakefile.toml}, \texttt{lean-toolchain}, and \texttt{AXIOM\_AUDIT.log}) is permanently archived on Zenodo at \href{https://doi.org/10.5281/zenodo.24553226}{\texttt{10.5281/zenodo.24553226}} and provided as the accompanying supplementary archive \path{GeneralizedGoldbach_Lean4_Supplement.zip}.
+
+\smallskip\noindent
+\textbf{Competing Interests.} The author declares no competing financial or non-financial interests.
+
+\smallskip\noindent
+\textbf{Declaration of AI Collaboration.} In accordance with COPE and publisher authorship policies (under which AI systems are not listed as co-authors), the author discloses that Antigravity (Google DeepMind) was used as an AI research collaborator to assist in mathematical exploration, proof structuring, numerical verification, manuscript preparation, and Lean~4 formalization. The author reviewed and verified all mathematical proofs, computations, and formal code, and assumes full scholarly responsibility for the content of this work.
+\normalsize
+
+\begin{thebibliography}{99}
+\small
+\bibitem{Burgess1962} D.~A.~Burgess, On character sums and $L$-series, \emph{Proc.\ London Math.\ Soc.\ (3)} \textbf{12} (1962), 193--206.
+\bibitem{CGZ2026} M.~Cantarini, A.~Gambini, and A.~Zaccagnini, On the discrete convolution of the Liouville and M\"obius functions, \texttt{arXiv:2603.10241} (2026).
+\bibitem{Chen1973} J.~R.~Chen, On the representation of a large even integer as the sum of a prime and the product of at most two primes, \emph{Sci.\ Sinica} \textbf{16} (1973), 157--176.
+\bibitem{CorradiKatai1969} C.~A.~Corr\'adi and I.~K\'atai, Some problems concerning the convolutions of number-theoretical functions, \emph{Arch.\ Math.\ (Basel)} \textbf{20} (1969), 24--29.
+\bibitem{Davenport1937} H.~Davenport, On some infinite series involving arithmetical functions (II), \emph{Quart.\ J.\ Math.\ Oxford Ser.} \textbf{8} (1937), 313--320.
+\bibitem{DavenportBook} H.~Davenport, \emph{Multiplicative Number Theory}, 3rd ed., Graduate Texts in Mathematics, Vol.~74, Springer, New York, 2000.
+\bibitem{Estermann1931} T.~Estermann, On the representations of a number as the sum of two numbers not divisible by $k$-th powers, \emph{J.\ London Math.\ Soc.} \textbf{6} (1931), 37--40.
+\bibitem{Hayes1965} D.~R.~Hayes, A Goldbach theorem for polynomials with integral coefficients, \emph{Amer.\ Math.\ Monthly} \textbf{72} (1965), 45--46.
+\bibitem{Helfgott2013} H.~A.~Helfgott, The ternary Goldbach conjecture is true, \texttt{arXiv:1312.7748v2} (2013).
+\bibitem{Krishnamoorthy2026} K.~Krishnamoorthy, On a conjecture of Corr\'adi and K\'atai, \texttt{arXiv:2608.13266} (2026).
+\bibitem{LiLiu2026} J.~Li and J.~Liu, Theorem $(1+1.9)$ on the Goldbach Conjecture, \texttt{arXiv:2606.05224v2} (2026).
+\bibitem{Mangerel2024} A.~P.~Mangerel, On a Goldbach-type problem for the Liouville function, \emph{Int.\ Math.\ Res.\ Not.\ IMRN} \textbf{2024} (16), 11865--11877.
+\bibitem{MangerelGRH} A.~P.~Mangerel, On Shusterman's Goldbach-type problem for sign patterns of the Liouville function, \texttt{arXiv:2412.17199} (2024).
+\bibitem{MRT2016} K.~Matom\"aki, M.~Radziwi\l\l{}, and T.~Tao, Sign patterns of the Liouville and M\"obius functions, \emph{Forum Math.\ Sigma} \textbf{4} (2016), e14, 44~pp.
+\bibitem{Meng2026} L.~Meng, All four Liouville sign patterns occur in the binary decompositions of every integer $N \ge 11$, Preprint (2026).
+\bibitem{Tao2016} T.~Tao, The logarithmically averaged Chowla and Elliott conjectures for two-point correlations, \emph{Forum Math.\ Pi} \textbf{4} (2016), e8, 36~pp.
+\bibitem{TT2022} T.~Tao and J.~Ter\"av\"ainen, The Hardy--Littlewood--Chowla conjecture in the presence of a Siegel zero, \emph{J.\ Lond.\ Math.\ Soc.\ (2)} \textbf{106} (2022), 3317--3378.
+\bibitem{Tatuzawa1951} T.~Tatuzawa, On a theorem of Siegel, \emph{Jpn.\ J.\ Math.} \textbf{21} (1951), 163--178.
+\bibitem{TianYang2026} C.~Tian and C.~Yang, A Goldbach-type problem for the unitary M\"obius function, \texttt{arXiv:2611.10499v1} (November 2026).
+\bibitem{Tolev2005} D.~I.~Tolev, On the exponential sum with square-free numbers, \emph{Bull.\ London Math.\ Soc.} \textbf{37} (2005), 827--834.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,10 @@
+/.lake
+/submission_packages
+/paper/cover_letter*
+/paper/mobius_collapse_and_ternary.*
+/paper/*.aux
+/paper/*.log
+/paper/*.out
+/paper/*.toc
+/paper/*.png
+.DS_Store

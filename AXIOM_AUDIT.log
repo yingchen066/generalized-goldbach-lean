@@ -1,0 +1,96 @@
+'GeneralizedGoldbach.MultiplicativeDichotomy.char_eq_legendreSym_of_mul_of_two_neg' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'GeneralizedGoldbach.MultiplicativeDichotomy.even_prime_samesign_character_rigidity' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'GeneralizedGoldbach.MultiplicativeDichotomy.prime_mixed_character_rigidity' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'GeneralizedGoldbach.MultiplicativeDichotomy.pAdic_mixed_character_rigidity' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'GeneralizedGoldbach.MultiplicativeDichotomy.legendre_tower_stage_extremal' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'GeneralizedGoldbach.Moebius.estermann_M2_linear_lower_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GeneralizedGoldbach.Moebius.squarefree_goldbach' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GeneralizedGoldbach.Moebius.B_zero_zero_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GeneralizedGoldbach.Moebius.two_mul_B_zero_sign' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GeneralizedGoldbach.Moebius.four_mul_B_nonzero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GeneralizedGoldbach.Moebius.B_pos_neg_eq_zero_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GeneralizedGoldbach.Moebius.moebius_neg_neg_of_explicit_linear_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'GeneralizedGoldbach.Moebius.all_four_moebius_patterns_of_explicit_linear_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'GeneralizedGoldbach.Moebius.moebius_zero_zero_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GeneralizedGoldbach.Moebius.squareful_shadow_counterexample_67' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'GeneralizedGoldbach.Moebius.sum_all_27_ternaryCountT' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GeneralizedGoldbach.Moebius.eight_mul_ternaryCountT_nonzero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GeneralizedGoldbach.Moebius.ternary_moebius_zero_zero_zero_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'GeneralizedGoldbach.Moebius.ternary_moebius_zero_zero_neg_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'GeneralizedGoldbach.Moebius.ternary_moebius_zero_zero_pos_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'GeneralizedGoldbach.Moebius.ternary_moebius_zero_neg_neg_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'GeneralizedGoldbach.Moebius.ternary_moebius_zero_neg_pos_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'GeneralizedGoldbach.Moebius.ternary_moebius_zero_pos_pos_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'GeneralizedGoldbach.Moebius.all_19_zero_ternary_moebius_of_ge_24' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'GeneralizedGoldbach.Liouville.two_mul_prime_pos_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GeneralizedGoldbach.Liouville.liouville_goldbach_even_neg_neg' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'GeneralizedGoldbach.Liouville.liouville_goldbach_even_pos_pos_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'GeneralizedGoldbach.Liouville.liouville_goldbach_mixed_signs_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'GeneralizedGoldbach.Million.million_cert_ok' depends on axioms: [propext]
+'GeneralizedGoldbach.Million.strong_goldbach_up_to_1000000' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GeneralizedGoldbach.Million.strong_goldbach_up_to_1048574' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GeneralizedGoldbach.Million.lemoine_levy_up_to_1000000' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GeneralizedGoldbach.Million.lemoine_levy_up_to_1048575' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GeneralizedGoldbach.Bounded.strong_goldbach_up_to_100000' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GeneralizedGoldbach.StrongGoldbach.strong_goldbach_of_three_le_binaryTotientArc' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'GeneralizedGoldbach.StrongGoldbach.strong_goldbach_of_not_prime_sub_one_of_nonempty_arc' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'GeneralizedGoldbach.StrongGoldbach.radical_pigeonhole_goldbach_count' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'GeneralizedGoldbach.StrongGoldbach.strong_goldbach_of_radical_pigeonhole' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'GeneralizedGoldbach.PolyGoldbach.int_polynomial_goldbach' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GeneralizedGoldbach.MultiPrime.even_three_primes_iff_binary_goldbach' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'GeneralizedGoldbach.MultiPrime.k_primes_of_ternary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GeneralizedGoldbach.MultiPrime.schnirelmann_at_most_four_primes_of_ternary' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'GeneralizedGoldbach.SelbergParity.divisor_sum_wPlus_sub_wMinus' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'GeneralizedGoldbach.SelbergParity.wPlus_eq_zero_of_rough_lt_sq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
